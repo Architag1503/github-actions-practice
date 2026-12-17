@@ -1,5 +1,4 @@
-
-# Goal: Build the image for DevBoard Frontend and push to Docker Hub
+# Goal: Build the Docker image and push it to Docker Hub
 name: CI
 
 on:
@@ -8,11 +7,36 @@ on:
       - main
 
 jobs:
-  build-and-push:
+  code-lint:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Check Python Syntax
+        run: python -m compileall -q .
+
+      - name: Run Ruff Linter
+        run: ruff check .
+
+      - name: Check Code Formatting
+        run: ruff format --check .
+
+  build-and-push:
+    needs: [code-lint]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
         uses: actions/checkout@v7
 
       - name: Docker Hub Login
@@ -28,6 +52,3 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/github-actions-practice:latest
-          
-
-  
